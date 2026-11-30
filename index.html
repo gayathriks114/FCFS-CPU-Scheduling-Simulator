@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FCFS CPU Scheduling Simulator Using Queue Data Structure</title>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Header & Navigation -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">FCFS CPU Scheduling Simulator</h1>
+          <p class="brand-subtitle">Powered by Custom FIFO Queue Data Structure • DSA Capstone Project</p>
+        </div>
+      </div>
+
+      <div class="header-badges">
+        <span class="badge badge-emerald">
+          <span class="pulse-dot"></span>
+          Data Structure: FIFO Queue
+        </span>
+        <span class="badge badge-dark">Algorithm: Non-Preemptive FCFS</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    
+    <!-- Top Action Bar -->
+    <section class="action-bar-card">
+      <div class="action-bar-info">
+        <h2 class="section-title">CPU Scheduling Control Center</h2>
+        <p class="section-desc">Manage processes, observe queue operations, and generate Gantt execution timelines.</p>
+      </div>
+      <div class="action-btn-group">
+        <button id="btn-load-sample" class="btn btn-emerald" title="Load sample processes (P1, P2, P3, P4)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          <span>Load Sample Data</span>
+        </button>
+        <button id="btn-start-schedule" class="btn btn-primary" title="Execute FCFS scheduling through the queue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span>Start Scheduling</span>
+        </button>
+        <button id="btn-step-sim" class="btn btn-outline" title="Run simulation step-by-step">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+          <span>Step-by-Step Simulation</span>
+        </button>
+        <button id="btn-clear-all" class="btn btn-danger-soft" title="Clear all processes and reset simulator">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          <span>Clear All</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2-Column: Input Form + Queue Process Pool -->
+    <div class="grid-2-col">
+      <!-- Left Card: Process Input Form -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="icon-tag">📥</span>
+            <h3 class="card-title">Add Process to Job Pool</h3>
+          </div>
+          <span class="pill-label">No Duplicates Allowed</span>
+        </div>
+
+        <form id="process-form" class="card-body form-grid" novalidate>
+          <div class="form-group">
+            <label for="input-pid">Process ID <span class="req">*</span></label>
+            <input type="text" id="input-pid" class="form-input" placeholder="e.g., P1" required>
+            <span class="input-hint">Unique identifier (P1, P2...)</span>
+          </div>
+
+          <div class="form-group">
+            <label for="input-at">Arrival Time (AT) <span class="req">*</span></label>
+            <input type="number" id="input-at" class="form-input" min="0" step="1" placeholder="e.g., 0" required>
+            <span class="input-hint">Arrival in system (≥ 0)</span>
+          </div>
+
+          <div class="form-group">
+            <label for="input-bt">Burst Time (BT) <span class="req">*</span></label>
+            <input type="number" id="input-bt" class="form-input" min="1" step="1" placeholder="e.g., 5" required>
+            <span class="input-hint">CPU execution time (> 0)</span>
+          </div>
+
+          <div class="form-group form-actions-cell">
+            <button type="submit" id="btn-add-process" class="btn btn-emerald w-full">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+              <span>Add Process</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="card-footer-info">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <span>Processes with identical arrival times maintain original input registration order.</span>
+        </div>
+      </section>
+
+      <!-- Right Card: Registered Process Pool -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="icon-tag">📋</span>
+            <h3 class="card-title">Registered Processes Pool</h3>
+          </div>
+          <span class="pill-label" id="pool-count-badge">0 Processes</span>
+        </div>
+
+        <div class="card-body pool-scroll-container">
+          <div id="pool-empty-state" class="empty-state">
+            <div class="empty-icon">⚙️</div>
+            <h4>No processes registered</h4>
+            <p>Add processes above or click <strong>"Load Sample Data"</strong> to begin testing.</p>
+          </div>
+
+          <div id="pool-items-wrapper" class="pool-items-wrapper" style="display: none;">
+            <!-- Process items injected here -->
+          </div>
+        </div>
+
+        <div class="pool-card-footer">
+          <span class="text-muted">Need a CPU idle gap test?</span>
+          <button id="btn-load-idle-sample" class="btn btn-xs btn-outline">Load Idle Gap Case</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Live Queue Data Structure Visualizer -->
+    <section class="card queue-visualizer-card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="icon-tag">🔄</span>
+          <div>
+            <h3 class="card-title">FIFO Ready Queue Data Structure</h3>
+            <p class="card-subtitle">Live inspection of array pointers: Front, Rear, and Enqueue / Dequeue events</p>
+          </div>
+        </div>
+        <div class="queue-status-indicator">
+          <span class="status-dot green"></span>
+          <span id="queue-state-text">Ready Queue: Empty</span>
+        </div>
+      </div>
+
+      <div class="card-body queue-body">
+        
+        <!-- Queue Pointer & Memory Diagnostics Panel -->
+        <div class="queue-diagnostics-grid">
+          <div class="diag-item">
+            <span class="diag-label">FRONT POINTER</span>
+            <strong class="diag-value text-emerald" id="diag-front">0</strong>
+          </div>
+          <div class="diag-item">
+            <span class="diag-label">REAR POINTER</span>
+            <strong class="diag-value text-emerald" id="diag-rear">0</strong>
+          </div>
+          <div class="diag-item">
+            <span class="diag-label">CURRENT SIZE</span>
+            <strong class="diag-value text-white" id="diag-size">0</strong>
+          </div>
+          <div class="diag-item">
+            <span class="diag-label">PEEK() ELEMENT</span>
+            <strong class="diag-value text-amber" id="diag-peek">None</strong>
+          </div>
+          <div class="diag-item">
+            <span class="diag-label">LAST QUEUE OP</span>
+            <strong class="diag-value text-sky" id="diag-last-op">Initialized</strong>
+          </div>
+        </div>
+
+        <!-- Visual Queue Representation Track -->
+        <div class="queue-track-wrapper">
+          <div class="queue-endpoint front-endpoint">
+            <span class="endpoint-badge">FRONT (Dequeue)</span>
+            <div class="endpoint-arrow">➔</div>
+          </div>
+
+          <div class="queue-track" id="visual-queue-track">
+            <div class="queue-placeholder">
+              Ready Queue is currently empty. Start simulation or click Step-by-Step.
+            </div>
+          </div>
+
+          <div class="queue-endpoint rear-endpoint">
+            <div class="endpoint-arrow">➔</div>
+            <span class="endpoint-badge">REAR (Enqueue)</span>
+          </div>
+        </div>
+
+        <!-- Simulation Step Controls -->
+        <div class="sim-control-strip">
+          <div class="sim-timer-box">
+            <span class="clock-label">Simulated CPU Clock:</span>
+            <span class="clock-value" id="sim-clock-display">T = 0</span>
+          </div>
+
+          <div class="sim-cpu-status-box" id="sim-cpu-box">
+            <span class="cpu-icon">💻</span>
+            <div>
+              <span class="cpu-label">CPU Core State</span>
+              <strong id="sim-cpu-state">Idle (Waiting for Enqueued Process)</strong>
+            </div>
+          </div>
+
+          <div class="sim-step-actions">
+            <button id="btn-step-next" class="btn btn-sm btn-emerald" disabled>
+              <span>Step Forward ➔</span>
+            </button>
+            <button id="btn-step-auto" class="btn btn-sm btn-outline">
+              <span id="btn-auto-text">▶ Auto Play</span>
+            </button>
+            <button id="btn-step-reset" class="btn btn-sm btn-outline">↺ Rewind</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Horizontal Gantt Chart -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="icon-tag">📊</span>
+          <div>
+            <h3 class="card-title">Visual Gantt Chart</h3>
+            <p class="card-subtitle">Chronological timeline of CPU process allocations and idle periods</p>
+          </div>
+        </div>
+        <div class="gantt-badge" id="gantt-total-span">Total Duration: 0 units</div>
+      </div>
+
+      <div class="card-body">
+        <div class="gantt-wrapper">
+          <div class="gantt-timeline-track" id="gantt-track">
+            <div class="gantt-placeholder">
+              Execute scheduling to generate the interactive Gantt chart.
+            </div>
+          </div>
+          <div class="gantt-time-axis" id="gantt-axis">
+            <!-- Time tick labels -->
+          </div>
+        </div>
+
+        <div class="gantt-legend" id="gantt-legend">
+          <div class="legend-item">
+            <span class="legend-color idle-box"></span>
+            <span>CPU Idle Period</span>
+          </div>
+          <!-- Dynamic process legend items added here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Table & Summary Performance -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="icon-tag">📋</span>
+          <div>
+            <h3 class="card-title">FCFS Scheduling Results Table</h3>
+            <p class="card-subtitle">Computed Completion Time, Turnaround Time, and Waiting Time</p>
+          </div>
+        </div>
+        <div class="table-actions">
+          <button id="btn-export-csv" class="btn btn-xs btn-outline">Export CSV</button>
+          <button id="btn-print" class="btn btn-xs btn-outline">Print Table</button>
+        </div>
+      </div>
+
+      <div class="card-body table-responsive">
+        <table class="data-table" id="results-table">
+          <thead>
+            <tr>
+              <th>Execution Order</th>
+              <th>Process ID</th>
+              <th>Arrival Time (AT)</th>
+              <th>Burst Time (BT)</th>
+              <th>Completion Time (CT)</th>
+              <th>Turnaround Time (TAT)</th>
+              <th>Waiting Time (WT)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody">
+            <tr>
+              <td colspan="8" class="text-center text-muted py-6">
+                No schedule computed yet. Add processes and click <strong>"Start Scheduling"</strong>.
+              </td>
+            </tr>
+          </tbody>
+          <tfoot id="results-tfoot" style="display: none;">
+            <tr class="summary-row">
+              <td colspan="5" class="text-right"><strong>Averages & Efficiency:</strong></td>
+              <td id="foot-avg-tat"><strong>Avg TAT: 0.00</strong></td>
+              <td id="foot-avg-wt"><strong>Avg WT: 0.00</strong></td>
+              <td><span class="badge badge-emerald">Done</span></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Quick KPI Cards Grid -->
+      <div class="summary-kpi-grid">
+        <div class="kpi-box">
+          <span class="kpi-label">Average Waiting Time</span>
+          <strong class="kpi-value text-emerald" id="kpi-avg-wt">0.00</strong>
+          <span class="kpi-sub">Total WT / N</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Avg Turnaround Time</span>
+          <strong class="kpi-value text-sky" id="kpi-avg-tat">0.00</strong>
+          <span class="kpi-sub">Total TAT / N</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">CPU Busy Time</span>
+          <strong class="kpi-value text-amber" id="kpi-busy-time">0</strong>
+          <span class="kpi-sub">Sum of Burst Times</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">CPU Idle Time</span>
+          <strong class="kpi-value text-rose" id="kpi-idle-time">0</strong>
+          <span class="kpi-sub">Wasted CPU cycles</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">CPU Utilization</span>
+          <strong class="kpi-value text-emerald" id="kpi-utilization">0%</strong>
+          <span class="kpi-sub">(Busy / Total) × 100</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Educational DSA & OS Section -->
+    <section class="card educational-section">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="icon-tag">📖</span>
+          <div>
+            <h3 class="card-title">Educational Guide: Queue Data Structure & FCFS Scheduling</h3>
+            <p class="card-subtitle">Conceptual theory, complexity analysis, and mathematical proofs for Capstone examination</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body edu-grid">
+        <!-- 1. What is Queue -->
+        <div class="edu-card">
+          <h4 class="edu-title"><span class="edu-num">1</span> What is a Queue Data Structure?</h4>
+          <p class="edu-text">
+            A <strong>Queue</strong> is a linear data structure that operates on the <strong>FIFO (First-In, First-Out)</strong> principle.
+            Elements are inserted at the <strong>Rear</strong> (Enqueue) and removed from the <strong>Front</strong> (Dequeue).
+          </p>
+          <div class="edu-callout">
+            <code>Enqueue(x): Rear++ | Dequeue(): Front++ | Peek(): Items[Front]</code>
+          </div>
+        </div>
+
+        <!-- 2. What is FCFS -->
+        <div class="edu-card">
+          <h4 class="edu-title"><span class="edu-num">2</span> What is FCFS CPU Scheduling?</h4>
+          <p class="edu-text">
+            <strong>First Come First Serve (FCFS)</strong> is the simplest CPU scheduling algorithm.
+            The process that arrives in the Ready Queue first is allocated CPU time first.
+            It is <strong>non-preemptive</strong>: once a process starts executing, it runs uninterrupted until completion.
+          </p>
+        </div>
+
+        <!-- 3. Why FIFO Queue -->
+        <div class="edu-card">
+          <h4 class="edu-title"><span class="edu-num">3</span> Why is a Queue Used for FCFS?</h4>
+          <p class="edu-text">
+            The Queue data structure naturally maintains arrival order without requiring continuous re-sorting.
+            When processes arrive at the operating system, they enter the <strong>Ready Queue</strong>.
+            The CPU scheduler dequeues the front process in strict arrival sequence, guaranteeing complete fairness.
+          </p>
+        </div>
+
+        <!-- 4. Formulas -->
+        <div class="edu-card">
+          <h4 class="edu-title"><span class="edu-num">4</span> Mathematical Formulas</h4>
+          <ul class="edu-list">
+            <li><strong>Turnaround Time (TAT)</strong>: <code>Completion Time - Arrival Time</code></li>
+            <li><strong>Waiting Time (WT)</strong>: <code>Turnaround Time - Burst Time</code> (or <code>Start Time - Arrival Time</code>)</li>
+            <li><strong>Average WT</strong>: <code>Total Waiting Time / Number of Processes</code></li>
+            <li><strong>Average TAT</strong>: <code>Total Turnaround Time / Number of Processes</code></li>
+          </ul>
+        </div>
+
+        <!-- 5. Time & Space Complexity -->
+        <div class="edu-card full-span">
+          <h4 class="edu-title"><span class="edu-num">5</span> Time & Space Complexity Analysis</h4>
+          <div class="table-responsive">
+            <table class="data-table complexity-table">
+              <thead>
+                <tr>
+                  <th>Operation / Component</th>
+                  <th>Time Complexity</th>
+                  <th>Space Complexity</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Queue Enqueue</strong></td>
+                  <td><code>O(1)</code></td>
+                  <td><code>O(1)</code></td>
+                  <td>Adding a process to the Rear pointer is instantaneous.</td>
+                </tr>
+                <tr>
+                  <td><strong>Queue Dequeue</strong></td>
+                  <td><code>O(1)</code></td>
+                  <td><code>O(1)</code></td>
+                  <td>Removing from the Front pointer requires zero shifting.</td>
+                </tr>
+                <tr>
+                  <td><strong>Queue Peek & IsEmpty</strong></td>
+                  <td><code>O(1)</code></td>
+                  <td><code>O(1)</code></td>
+                  <td>Direct pointer index check.</td>
+                </tr>
+                <tr>
+                  <td><strong>Process Arrival Sort</strong></td>
+                  <td><code>O(N log N)</code></td>
+                  <td><code>O(1)</code> auxiliary</td>
+                  <td>Sorting incoming processes by Arrival Time.</td>
+                </tr>
+                <tr>
+                  <td><strong>Overall Scheduling Execution</strong></td>
+                  <td><code>O(N log N)</code> total</td>
+                  <td><code>O(N)</code> memory</td>
+                  <td>N enqueues + N dequeues take O(N) time after initial sort.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 6. Advantages & Disadvantages -->
+        <div class="edu-card">
+          <h4 class="edu-title"><span class="edu-num">6</span> Advantages of FCFS</h4>
+          <ul class="edu-list">
+            <li><strong>Simple & Transparent:</strong> Easy to comprehend and program with a queue.</li>
+            <li><strong>Fairness:</strong> Strict first-come order; no starvation of any process.</li>
+            <li><strong>Minimal Overhead:</strong> No complex priority or preemption context switches.</li>
+          </ul>
+        </div>
+
+        <div class="edu-card">
+          <h4 class="edu-title"><span class="edu-num">7</span> Disadvantages & Convoy Effect</h4>
+          <ul class="edu-list">
+            <li><strong>Convoy Effect:</strong> If a CPU-heavy process arrives first, all short processes wait behind it.</li>
+            <li><strong>High Average Waiting Time:</strong> Sub-optimal compared to Shortest Job First (SJF).</li>
+            <li><strong>Non-Preemptive:</strong> Unsuitable for modern interactive time-sharing systems.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p><strong>FCFS CPU Scheduling Simulator Using Queue Data Structure</strong> • Data Structures & Applications Capstone</p>
+    <p class="text-muted">Built with pure HTML5, CSS3 & Handcrafted JavaScript Queue Class • No External Libraries</p>
+  </footer>
+
+  <!-- Script File -->
+  <script src="script.js"></script>
+</body>
+</html>
